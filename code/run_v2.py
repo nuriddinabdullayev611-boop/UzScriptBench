@@ -256,9 +256,9 @@ if __name__ == "__main__":
     if "3" in PHASES:      # option-order control (Belebele only)
         for m, p in RUNS:
             run_model(m, p, [("belebele", c) for c in PERM])
-    if "4" in PHASES:      # mixing-rate curve, 3 seeds; SIB-200 first (cheap), then Belebele
+    if "4" in PHASES:      # mixing-rate curve: SIB-200 with 3 seeds, Belebele with seed 0 (GPU budget)
         for m, p in RUNS:
             run_model(m, p, [("sib200", c) for c in MIXC])
         for m, p in RUNS:
-            run_model(m, p, [("belebele", c) for c in MIXC])
+            run_model(m, p, [("belebele", c) for c in MIXC if c.endswith("_s0")])
     print("ALL REQUESTED PHASES DONE")
