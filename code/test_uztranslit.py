@@ -1,4 +1,4 @@
-from uztranslit import convert, lat_to_lat26, cyr_to_lat, mix
+from uztranslit import normalize_mixed, convert, lat_to_lat26, cyr_to_lat, mix
 
 CASES = [  # (CYR, LAT, LAT26) — examples incl. those on the official page
     ("шаҳар", "shahar", "şahar"),
@@ -36,6 +36,12 @@ def test_all():
     for v in ["o'zbek", "o‘zbek", "o’zbek", "o`zbek"]:
         assert lat_to_lat26(v) == "özbek", v
     print(mix("Bugun Toshkentda havo issiq boʻladi", ["LAT", "CYR", "LAT26"], 0.5, seed=1))
+    # mixed-script normalisation restores the LAT form of every case
+    for cyr, lat, lat26 in CASES:
+        for m in (cyr, lat26, mix(lat, ["LAT", "CYR", "LAT26"], 0.5, seed=3)):
+            if normalize_mixed(m) != lat:
+                bad += 1
+                print(f"FAIL normalize_mixed: {m!r} -> {normalize_mixed(m)!r} (want {lat!r})")
     print(f"{len(CASES)*6 - bad}/{len(CASES)*6} directional checks passed")
 
 
