@@ -253,12 +253,16 @@ if __name__ == "__main__":
     if "2" in PHASES:      # quantization control: same small models in NF4
         for m, p in QUANT_CONTROL:
             run_model(m, p, both(CORE))
+    # GPU budget on a free T4: the option-order control and the Belebele mixing curve use a subset of models
+    # that spans the size range; every model gets the SIB-200 mixing curve with 3 seeds.
+    SUBSET = [("Qwen/Qwen2.5-1.5B-Instruct", "fp16"), ("Qwen/Qwen2.5-3B-Instruct", "fp16"),
+              ("Qwen/Qwen2.5-7B-Instruct", "nf4"), ("unsloth/Meta-Llama-3.1-8B-Instruct", "nf4")]
     if "3" in PHASES:      # option-order control (Belebele only)
-        for m, p in RUNS:
+        for m, p in SUBSET:
             run_model(m, p, [("belebele", c) for c in PERM])
-    if "4" in PHASES:      # mixing-rate curve: SIB-200 with 3 seeds, Belebele with seed 0 (GPU budget)
+    if "4" in PHASES:      # mixing-rate curve: SIB-200 with 3 seeds (all models), Belebele seed 0 (subset)
         for m, p in RUNS:
             run_model(m, p, [("sib200", c) for c in MIXC])
-        for m, p in RUNS:
+        for m, p in SUBSET[:1] + SUBSET[2:]:
             run_model(m, p, [("belebele", c) for c in MIXC if c.endswith("_s0")])
     print("ALL REQUESTED PHASES DONE")
