@@ -120,3 +120,24 @@ def mix(text: str, scripts: list, rate: float, seed: int = 0, src: str = "LAT") 
         if rng.random() < rate:
             parts[k] = convert(parts[k], src, rng.choice([s for s in scripts if s != src]))
     return "".join(parts)
+
+
+_CYR_RE = re.compile(r"[\u0400-\u04FF]")
+_L26_RE = re.compile(r"[öÖğĞşŞçÇ]")
+
+
+def detect_script(word: str) -> str:
+    """Script of a single word: CYR if it has a Cyrillic letter, LAT26 if it has ö/ğ/ş/ç, else LAT."""
+    if _CYR_RE.search(word):
+        return "CYR"
+    if _L26_RE.search(word):
+        return "LAT26"
+    return "LAT"
+
+
+def normalize_mixed(text: str) -> str:
+    """Map mixed-script text to the 1995 Latin standard word by word (transliterate-then-prompt)."""
+    parts = re.split(r"(\w[\wʻʼ]*)", text)
+    for k in range(1, len(parts), 2):
+        parts[k] = convert(parts[k], detect_script(parts[k]), "LAT")
+    return normalize_lat("".join(parts))
